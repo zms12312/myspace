@@ -14,7 +14,10 @@ model User {
   id        String   @id @default(cuid())
   email     String   @unique
   name      String?
+  password  String
   createdAt DateTime @default(now())
+  todos     Todo[]
+  widgets   Widget[]
 }
 
 model Widget {
@@ -24,6 +27,8 @@ model Widget {
   config      String  // JSON string storing URL, icon, etc.
   position    Int     // Order in the grid
   isVisible   Boolean @default(true)
+  userId      String
+  user        User    @relation(fields: [userId], references: [id])
 }
 
 model Todo {
@@ -31,4 +36,9 @@ model Todo {
   content   String
   completed Boolean  @default(false)
   createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  time      String?
+  location  String?
+  purpose   String?
 }

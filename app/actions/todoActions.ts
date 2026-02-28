@@ -1,59 +1,107 @@
 'use server'
 
-// Mock implementation for todo actions without Prisma
+import { PrismaClient } from '@prisma/client'
+import { getServerSession } from 'next-auth/next'
+import { authOptions } from '../api/auth/authOptions'
 
-interface Todo {
-  id: string
-  content: string
-  completed: boolean
-  createdAt: Date
-}
+const prisma = new PrismaClient()
 
-let todos: Todo[] = [
-  {
-    id: '1',
-    content: 'Deploy V1',
-    completed: false,
-    createdAt: new Date()
-  },
-  {
-    id: '2',
-    content: 'Fix CSS',
-    completed: true,
-    createdAt: new Date()
-  },
-  {
-    id: '3',
-    content: 'Buy Domain',
-    completed: false,
-    createdAt: new Date()
+export async function addTodo(content: string, time?: string, location?: string, purpose?: string) {
+  const session = await getServerSession(authOptions)
+  
+  if (!session?.user?.id) {
+    throw new Error('User not authenticated')
   }
-]
 
-export async function addTodo(content: string) {
-  const newTodo: Todo = {
-    id: Date.now().toString(),
-    content,
-    completed: false,
-    createdAt: new Date()
-  }
-  todos.unshift(newTodo)
+  const newTodo = await prisma.todo.create({
+    data: {
+      content,
+      completed: false,
+      userId: session.user.id,
+      time,
+      location,
+      purpose
+    }
+  })
+
   return newTodo
 }
 
 export async function toggleTodo(id: string, completed: boolean) {
-  const todo = todos.find(t => t.id === id)
-  if (todo) {
-    todo.completed = !completed
+  const session = await getServerSession(authOptions)
+  
+  if (!session?.user?.id) {
+    throw new Error('User not authenticated')
   }
+
+  const todo = await prisma.todo.update({
+    where: {
+      id,
+      userId: session.user.id
+    },
+    data: {
+      completed: !completed
+    }
+  })
+
   return todo
 }
 
 export async function deleteTodo(id: string) {
-  todos = todos.filter(t => t.id !== id)
+  const session = await getServerSession(authOptions)
+  
+  if (!session?.user?.id) {
+    throw new Error('User not authenticated')
+  }
+
+  await prisma.todo.delete({
+    where: {
+      id,
+      userId: session.user.id
+    }
+  })
+
   return true
 }
 
+export async function updateTodo(id: string, updates: {
+  content?: string
+  time?: string
+  location?: string
+  purpose?: string
+}) {
+  const session = await getServerSession(authOptions)
+  
+  if (!session?.user?.id) {
+    throw new Error('User not authenticated')
+  }
+
+  const todo = await prisma.todo.update({
+    where: {
+      id,
+      userId: session.user.id
+    },
+    data: updates
+  })
+
+  return todo
+}
+
 export async function getTodos() {
+  const session = await getServerSession(authOptions)
+  
+  if (!session?.user?.id) {
+    throw new Error('User not authenticated')
+  }
+
+  const todos = await prisma.todo.findMany({
+    where: {
+      userId: session.user.id
+    },
+    orderBy: {
+      createdAt: 'desc'
+    }
+  })
+
   return todos
 }

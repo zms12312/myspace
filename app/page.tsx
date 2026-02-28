@@ -5,7 +5,7 @@ import TodoCard from '@/components/TodoCard'
 import CalendarCard from '@/components/CalendarCard'
 import QuickNoteCard from '@/components/QuickNoteCard'
 import Header from '@/components/Header'
-import { authOptions } from './api/auth/[...nextauth]/route'
+import { authOptions } from './api/auth/authOptions'
 
 export default async function Home() {
   const session = await getServerSession(authOptions)

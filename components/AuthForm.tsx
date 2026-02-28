@@ -60,6 +60,11 @@ export default function AuthForm() {
             <button type="submit" className="btn btn-primary w-full">
               登录
             </button>
+            <div className="mt-4 text-center">
+              <p className="text-sm text-zinc-600">
+                没有账号？ <a href="/register" className="text-primary hover:underline">注册</a>
+              </p>
+            </div>
           </form>
         </div>
       </div>
