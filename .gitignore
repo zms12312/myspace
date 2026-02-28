@@ -38,3 +38,4 @@ prisma/db.sqlite
 .dockerignore
 docker-compose.yml
 Dockerfile
+.vercel
